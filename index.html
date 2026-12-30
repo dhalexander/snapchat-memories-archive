@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>Memories — Personal Archive</title>
+<link rel="stylesheet" href="styles.css">
+<script defer src="data/library.js"></script>
+<script defer src="map.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar" id="sidebar">
+  <a class="brand" href="#" id="home"><span class="brandmark" aria-hidden="true">▧</span><span>Memories<small>PERSONAL ARCHIVE</small></span></a>
+  <nav aria-label="Library">
+    <button class="nav active" data-view="all"><span>▦</span> All memories <span class="navcount" id="totalCount"></span></button>
+    <button class="nav" data-view="today"><span>◷</span> On this day</button>
+    <button class="nav" data-view="favorites"><span>♡</span> Favorites</button>
+    <button class="nav server-only" data-view="trash" hidden><span>♲</span> Recently Deleted <span class="navcount" id="trashCount"></span></button>
+  </nav>
+  <nav aria-label="Organization"><button class="nav server-only" data-view="locations" hidden><span>⌖</span> Locations</button><button class="nav server-only" data-view="manage" hidden><span>⚙</span> Manage library</button><button class="nav server-only" data-view="duplicates" hidden><span>≋</span> Potential duplicates <span class="navcount" id="duplicateCount"></span></button></nav>
+  <div class="side-label album-heading server-only" id="albumHeading" hidden><span>ALBUMS</span><button class="icon-button" id="newAlbum" title="Create album" aria-label="Create album">+</button></div>
+  <nav id="albums" class="album-list" aria-label="Albums"></nav>
+  <div class="side-label year-heading">BROWSE BY YEAR</div>
+  <nav id="years" class="year-list" aria-label="Years"></nav>
+  <div class="side-bottom"><span class="connection-dot"></span> Stored on this drive <button id="theme" class="icon-button" title="Toggle theme" aria-label="Toggle theme">◐</button></div>
+</aside>
+<main>
+<header class="topbar">
+  <button class="mobile-menu icon-button" id="menu" aria-label="Menu">☰</button>
+  <div class="search-wrap"><span aria-hidden="true">⌕</span><input type="search" id="search" placeholder="Search dates, text, objects, places…" aria-label="Search memories" autocomplete="off"><kbd>/</kbd></div>
+  <button id="clearSearch" class="plain-button" hidden>Clear</button><select id="searchScope" class="search-scope" aria-label="Search category"><option value="all">All search</option><option value="text">OCR text</option><option value="visual">AI labels</option><option value="place">Locations</option><option value="metadata">Dates &amp; media</option></select>
+  <div class="top-right"><span id="libraryStatus"></span><button id="themeMobile" class="icon-button mobile-menu" title="Toggle theme" aria-label="Toggle theme">◐</button></div>
+</header>
+<div class="content" id="content">
+<div class="offline-notice" id="offlineNotice" hidden><strong>Read-only preview</strong> — Open Launch_Memories.command to use your current library state, favorites and deletion controls. This snapshot may include items you deleted in the running app.</div>
+<section class="heading"><div><p class="eyebrow" id="eyebrow">YOUR COLLECTION</p><h1 id="pageTitle">All memories</h1><p class="subtitle" id="subtitle">A timeline of your photos and videos.</p></div><div class="sort-wrap" id="sortWrap"><label for="sort" class="sr-only">Sort order</label><select id="sort"><option value="desc">Newest first</option><option value="asc">Oldest first</option><option value="relevance">Most relevant</option></select></div></section>
+<section class="anniversary" id="anniversary" hidden><div><div class="eyebrow">ON THIS DAY</div><h2 id="anniversaryTitle"></h2><p id="anniversaryText"></p><button id="viewToday" class="primary">View memories <span>›</span></button></div><div class="anniversary-preview" id="anniversaryPreview" aria-hidden="true"></div></section>
+<div class="album-actions" id="albumActions" hidden><button class="action-button" id="renameAlbum">Rename</button><button class="action-button" id="exportAlbum">Export album</button><button class="action-button danger" id="deleteAlbum">Delete album</button></div>
+<div class="toolbar" id="toolbar"><div class="pills" role="group" aria-label="Media type"><button data-type="all" class="pill active">All</button><button data-type="photo" class="pill">Photos</button><button data-type="video" class="pill">Videos</button></div><div class="toolbar-right"><label class="date-label">From <input type="date" id="from"></label><label class="date-label">To <input type="date" id="to"></label><button class="plain-button" id="resetDates" hidden>Reset</button><span class="result-count" id="resultCount" aria-live="polite"></span><button class="selection-trigger server-only" id="selectionToggle" hidden>Select</button></div></div>
+<div class="selection-bar" id="selectionBar" hidden><strong id="selectionCount">0 selected</strong><button id="selectAll" class="plain-button">Select all results</button><button id="clearSelected" class="plain-button">Clear</button><div class="selection-spacer"></div><button id="addSelected" class="action-button">Add to album</button><button id="removeSelected" class="action-button" hidden>Remove from album</button><button id="exportSelected" class="action-button">Export ZIP</button><button id="bulkAction" class="action-button danger" disabled>Delete selected</button></div>
+<p class="trash-notice" id="trashNotice" hidden>Deleted memories stay on your drive until permanently deleted. Restore them at any time.</p>
+<div id="statusMessage" class="status-message" role="status" hidden></div>
+<section id="mapPanel" class="map-panel" hidden>
+<div class="map-toolbar"><div><strong>Memory locations</strong><span id="mapCount"></span></div><div class="map-controls"><button class="action-button" id="mapZoomOut" aria-label="Zoom out">−</button><button class="action-button" id="mapZoomIn" aria-label="Zoom in">+</button><button class="action-button" id="mapReset">Reset map</button></div></div>
+<canvas id="memoryMap" aria-label="Interactive offline map of memory locations"></canvas>
+<div class="map-bottom"><span id="mapSelection">Click a marker or cluster to view its memories. Drag to pan; scroll to zoom.</span><button class="action-button" id="mapClear" hidden>Show all locations</button></div>
+<div id="topPlaces" class="place-list"></div>
+</section>
+<section id="managePanel" class="manage-panel" hidden>
+  <div class="manage-grid"><div class="manage-stat"><span>Total active memories</span><strong id="manageTotal">—</strong></div><div class="manage-stat"><span>Photos</span><strong id="managePhotos">—</strong></div><div class="manage-stat"><span>Videos</span><strong id="manageVideos">—</strong></div><div class="manage-stat"><span>Potential duplicates</span><strong id="manageDuplicates">—</strong></div></div>
+  <section class="manage-card"><h2>Intelligent search</h2><p>Analyze images and up to three video frames on your Mac with Apple's Vision framework. Recognized captions and visual categories are saved privately on Lexar. No media is uploaded. Categories are approximate; searches are not full natural-language AI queries.</p><div class="analysis-summary" id="visionStats"></div><div class="manage-buttons"><button id="visionTest" class="action-button">Test 3 memories</button><button id="visionStart" class="primary">Index unprocessed memories</button></div><p>Indexing may take an hour or longer; it resumes where it left off. New imports can be indexed later using the same button.</p></section>
+<section class="manage-card"><h2>Offline location search</h2><p>Match restored GPS coordinates to approximate country, region and nearby city names using public Natural Earth data. The map and all GPS processing work locally.</p><div class="analysis-summary" id="locationStats"></div><button id="locationStart" class="primary">Index locations</button><p id="mapInstallNotice" hidden>Install the public map files using the setup instructions before indexing locations.</p></section>
+<section class="manage-card"><h2>Import new memories</h2><p>Place new photos and videos inside <code>final_memories</code> or a numbered folder such as <code>final_memories_2</code>, alongside <code>memories_app</code>. Scan to add new files, read metadata, and generate thumbnails. Exact duplicates are flagged, never removed automatically.</p><div id="folderList" class="folder-list"></div><button class="primary" id="scanLibrary">Scan for new memories</button></section>
+  <section class="manage-card"><h2>Future Snapchat exports</h2><ol><li>Request a Memories-only, All Time export or select the desired date range at accounts.snapchat.com.</li><li>Download every ZIP and keep the original exports separately.</li><li>Extract them into a separate working folder. If the export includes overlays, restore them and capture metadata before importing, just like your initial archive.</li><li>Place the finished JPG and MP4 files in the next numbered <code>final_memories_2</code> folder. Keep the files flat in that folder, not in nested ZIP folders.</li><li>Open Manage library and choose Scan for new memories. Review possible duplicates.</li></ol><p>This importer indexes existing, finished media. It does not unpack Snapchat ZIP files or reconstruct overlay layers.</p></section>
+  <section class="manage-card"><h2>Import history</h2><div id="importHistory"></div></section>
+  <section class="manage-card"><h2>Exported ZIPs</h2><p>Selected memories and entire albums are copied into ZIP archives in the <code>memories_app/exports</code> folder on your drive. Originals remain in place.</p></section>
+</section>
+<div id="jobPanel" class="job-panel" hidden><div><strong id="jobTitle"></strong><p id="jobMessage"></p></div><progress id="jobProgress" max="1" value="0"></progress><button id="dismissJob" class="plain-button" hidden>Dismiss</button></div>
+<div id="gallery" class="gallery" aria-live="off"></div>
+<div class="empty" id="empty" hidden><div class="empty-icon">▧</div><h2 id="emptyTitle">No memories found</h2><p id="emptyText">Try another date or filter.</p><button class="primary" id="emptyReset">Show all memories</button></div>
+<div id="sentinel"><button class="plain-button" id="loadMore" hidden>Load more</button></div>
+</div>
+</main>
+</div>
+<dialog id="viewer" aria-label="Memory viewer">
+<div class="viewer-shell">
+  <header class="viewer-top"><div><strong id="viewerDate"></strong><span id="viewerCount"></span></div><div><button class="viewer-button" id="viewerFavorite" aria-label="Favorite memory">♡</button><button class="viewer-button viewer-action server-only" id="viewerAlbum" hidden>Add to album</button><button class="viewer-button viewer-action server-only" id="viewerExport" hidden>Export</button><button class="viewer-button viewer-action server-only" id="viewerDelete" hidden>Delete</button><button class="viewer-button viewer-action" id="viewerRestore" hidden>Restore</button><button class="viewer-button viewer-action danger" id="viewerPurge" hidden>Delete permanently</button><a id="originalLink" class="viewer-button" target="_blank" rel="noopener" title="Open original media">↗</a><button class="viewer-button" id="closeViewer" aria-label="Close">×</button></div></header>
+  <div class="viewer-body"><button class="viewer-arrow" id="prev" aria-label="Previous memory">‹</button><div id="viewerMedia"></div><button class="viewer-arrow" id="next" aria-label="Next memory">›</button></div>
+  <footer class="viewer-details"><div id="viewerDetails"></div><details id="viewerAnalysis" hidden><summary>Recognized text &amp; AI labels</summary><div id="viewerText"></div><div id="viewerLabels"></div></details></footer>
+</div></dialog>
+<dialog id="albumPicker" class="small-dialog" aria-label="Add to album"><form method="dialog"><h2>Add to album</h2><p id="albumPickerCount"></p><select id="albumChoice" aria-label="Choose album"></select><div class="picker-actions"><button type="button" class="plain-button" id="pickerNew">New album</button><button value="cancel" class="action-button">Cancel</button><button type="button" class="primary" id="pickerAdd">Add</button></div></form></dialog>
+<noscript>JavaScript is required to browse your local memory index.</noscript>
+</body></html>
